@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Auto Subscribe Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      width: 380px; 
+      font: 13px/1.5 system-ui, sans-serif; 
+      background: linear-gradient(180deg, #0d1b2a 0%, #1b263b 100%); 
+      color: #e0e1dd; 
+      padding: 16px;
+    }
+    
+    .header { 
+      text-align: center; 
+      padding: 16px 0; 
+      border-bottom: 1px solid rgba(255,255,255,0.1); 
+      margin-bottom: 16px; 
+    }
+    .header h1 { font-size: 20px; color: #fff; margin-bottom: 4px; }
+    .header p { font-size: 12px; color: #778da9; }
+    
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.05);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .dot { 
+      width: 10px; height: 10px; 
+      border-radius: 50%; 
+      background: #778da9; 
+    }
+    .dot.running { background: #52b788; animation: pulse 1s infinite; }
+    .dot.paused { background: #f4a261; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+    
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-title { 
+      font-weight: 700; 
+      font-size: 14px; 
+      margin-bottom: 12px;
+      color: #fff;
+    }
+    
+    label { 
+      display: block; 
+      font-size: 12px; 
+      color: #778da9; 
+      margin-bottom: 6px; 
+    }
+    input, select { 
+      width: 100%; 
+      padding: 10px 12px; 
+      background: rgba(255,255,255,0.06); 
+      border: 1px solid rgba(255,255,255,0.1); 
+      border-radius: 8px; 
+      color: #e0e1dd; 
+      font: inherit;
+      margin-bottom: 10px;
+    }
+    input:focus, select:focus { 
+      outline: none; 
+      border-color: #4895ef; 
+    }
+    
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font: 600 13px system-ui;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { 
+      background: linear-gradient(135deg, #4895ef, #4361ee); 
+      color: #fff; 
+      flex: 1;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(72,149,239,0.4); }
+    .btn-secondary { 
+      background: rgba(255,255,255,0.08); 
+      color: #e0e1dd; 
+    }
+    .btn-danger { 
+      background: #e63946; 
+      color: #fff; 
+    }
+    .btn-sm { padding: 8px 12px; font-size: 12px; }
+    
+    .import-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      background: rgba(72,149,239,0.2);
+      color: #4895ef;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .clear-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: rgba(230,57,70,0.15);
+      color: #e63946;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .clear-btn:hover { background: rgba(230,57,70,0.3); }
+    
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    
+    #log {
+      height: 120px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 10px;
+      font: 11px/1.6 monospace;
+    }
+    #log div { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .log-success { color: #52b788; }
+    .log-error { color: #e63946; }
+    
+    input[type="file"] { display: none; }
+    
+    .footer { 
+      text-align: center; 
+      padding-top: 12px; 
+      font-size: 11px; 
+      color: #778da9; 
+    }
+    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔄 Auto Subscribe Pro</h1>
+    <p>Scroll • Detect • Fill • Submit</p>
+  </div>
+
+  <div class="status-bar">
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+    <span id="progress">0 / 0</span>
+  </div>
+
+  <!-- Import Sites -->
+  <div class="card">
+    <div class="card-title">🌐 Website List</div>
+    <div class="import-row">
+      <button class="btn btn-secondary btn-sm" id="importBtn">📂 Import Sites (.txt)</button>
+      <span class="badge" id="siteCount">0 sites</span>
+      <button class="clear-btn" id="clearBtn">✕</button>
+    </div>
+    <input type="file" id="fileInput" accept=".txt,.csv">
+  </div>
+
+  <!-- Form Data -->
+  <div class="card">
+    <div class="card-title">👤 Signup Information</div>
+    
+    <label>Email Address *</label>
+    <input type="text" id="email" placeholder="your@email.com">
+    
+    <div class="row">
+      <div>
+        <label>First Name</label>
+        <input type="text" id="firstName" placeholder="John">
+      </div>
+      <div>
+        <label>Last Name</label>
+        <input type="text" id="lastName" placeholder="Doe">
+      </div>
+    </div>
+    
+    <div class="row">
+      <div>
+        <label>Phone</label>
+        <input type="text" id="phone" placeholder="+1234567890">
+      </div>
+      <div>
+        <label>Password</label>
+        <input type="text" id="password" placeholder="Auto if empty">
+      </div>
+    </div>
+
+    <label>Delay Between Sites (ms)</label>
+    <input type="number" id="delay" value="4000" min="2000">
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn btn-primary" id="startBtn">▶ START</button>
+    <button class="btn btn-secondary" id="pauseBtn">⏸</button>
+    <button class="btn btn-danger" id="stopBtn">⏹</button>
+  </div>
+
+  <!-- Log -->
+  <div class="card" style="margin-top: 12px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <div class="card-title" style="margin: 0;">📋 Log</div>
+      <button class="btn btn-secondary btn-sm" id="clearLogBtn">Clear</button>
+    </div>
+    <div id="log"></div>
+  </div>
+
+  <div class="footer">Made with ❤️ by Adil Mouzoun — VMS1</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

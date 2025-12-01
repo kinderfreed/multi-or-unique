@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Subscribe Pro",
+  "version": "3.0",
+  "description": "Auto-scroll, detect subscription forms, fill and submit",
+  "permissions": ["storage", "tabs", "scripting", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
